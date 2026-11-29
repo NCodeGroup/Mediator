@@ -25,20 +25,37 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # Nerdbank.GitVersioning computes the version from version.json and the history, which a shallow clone lacks.
+          fetch-depth: 0
           persist-credentials: false
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - name: Extract version from tag
-        uses: dhkatz/get-version-action@9166b8a614609209809cdef096d62b39287139cb # v3.0.0
-        id: extract_version
       - name: Restore dependencies
         run: dotnet restore
+      # A release builds version.json's version exactly; any other build gets a -g<commit> suffix.
       - name: Build
-        run: dotnet build --no-restore --configuration ${BUILD_CONFIGURATION} /p:Version="${BUILD_VERSION}"
+        run: dotnet build --no-restore --configuration ${BUILD_CONFIGURATION} -p:PublicRelease=${PUBLIC_RELEASE}
         env:
-          BUILD_VERSION: ${{ steps.extract_version.outputs.is-semver == 'true' && steps.extract_version.outputs.version-without-v || '0.0.0' }}
+          PUBLIC_RELEASE: ${{ github.event_name == 'release' }}
+      - name: Pack
+        run: dotnet pack --no-build --configuration ${BUILD_CONFIGURATION} -p:PublicRelease=${PUBLIC_RELEASE}
+        env:
+          PUBLIC_RELEASE: ${{ github.event_name == 'release' }}
+      # Nerdbank.GitVersioning takes the version from version.json, not the tag: a release publishes only packages of
+      # its own version.
+      - name: Check the package version
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $version = $env:TAG -replace '^v', ''
+          $packages = @(Get-ChildItem -Path "*/bin/$env:BUILD_CONFIGURATION/*.nupkg")
+          if (-not $packages) { throw 'No package was packed.' }
+          $wrong = @($packages | Where-Object { -not $_.Name.EndsWith(".$version.nupkg") })
+          if ($wrong) { throw "These packages don't match the release $($env:TAG): $($wrong.Name -join ', '). Set version.json's version to $version." }
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -58,6 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Download artifacts
         uses: actions/download-artifact@v8
@@ -88,6 +106,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Download artifacts
         uses: actions/download-artifact@v8
@@ -102,4 +121,4 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Publish NuGet package
-        run: dotnet nuget push ./*/bin/${BUILD_CONFIGURATION}/*.nupkg --api-key "${{ secrets.NUGET_APIKEY }}" --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push ./*/bin/${BUILD_CONFIGURATION}/*.nupkg --api-key "${{ secrets.NUGET_APIKEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

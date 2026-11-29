@@ -545,12 +545,13 @@ public class StandardCommandResponseMiddlewareTests
     #region Exception Handling Integration Tests
 
     [Fact]
-    public async Task HandleAsync_WhenPreProcessorThrows_NotifiesListenersAndInvokesHandlers()
+    public async Task HandleAsync_WhenPreProcessorThrows_SkipsNextNotifiesListenersAndInvokesHandlers()
     {
         var exception = new InvalidOperationException("pre-processor error");
         var command = new TestCommand { Value = "test" };
         var listenerInvoked = false;
         var handlerInvoked = false;
+        var nextInvoked = false;
 
         var mockListenerWrapper = new Mock<ICommandExceptionListenerWrapper<TestCommand>>();
         mockListenerWrapper
@@ -579,10 +580,15 @@ public class StandardCommandResponseMiddlewareTests
         var middleware = new StandardCommandResponseMiddleware<TestCommand, string>(serviceProvider, preProcessors, postProcessors);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => middleware.HandleAsync(command, () => ValueTask.FromResult("response"), CancellationToken.None).AsTask());
+            () => middleware.HandleAsync(command, () =>
+            {
+                nextInvoked = true;
+                return ValueTask.FromResult("response");
+            }, CancellationToken.None).AsTask());
 
         Assert.True(listenerInvoked);
         Assert.True(handlerInvoked);
+        Assert.False(nextInvoked);
         mockListenerWrapper.Verify();
         mockHandlerWrapper.Verify();
     }
