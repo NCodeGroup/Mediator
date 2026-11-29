@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="NCode.Mediator.Abstractions/NCode.Mediator.Abstractions.csproj" />
+  <Project Path="NCode.Mediator.Tests/NCode.Mediator.Tests.csproj" />
+  <Project Path="NCode.Mediator/NCode.Mediator.csproj" />
+</Solution>

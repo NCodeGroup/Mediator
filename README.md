@@ -1,37 +1,25 @@
-[![ci](https://github.com/NCodeGroup/Mediator/actions/workflows/main.yml/badge.svg)](https://github.com/NCodeGroup/Mediator/actions)
-[![NuGet](https://img.shields.io/nuget/v/NCode.Mediator.svg)](https://www.nuget.org/packages/NCode.Mediator/)
+<!-- template:readme-header -->
+<p align="center">
+  <img src="NCodeGroup.png" alt="NCode Group" width="96" height="96">
+</p>
 
-# NCode.Mediator
+<h1 align="center">NCode.Mediator</h1>
 
-A lightweight, high-performance mediator library for .NET that implements the mediator pattern with support for commands, queries, middleware pipelines, and comprehensive exception handling.
+<p align="center">
+  A lightweight, high-performance mediator library for .NET that implements the mediator pattern with support for commands, queries, middleware pipelines, and comprehensive exception handling.
+</p>
 
-## Features
+<p align="center">
+  <a href="https://www.nuget.org/packages/NCode.Mediator/"><img alt="NuGet version" src="https://img.shields.io/nuget/v/NCode.Mediator?logo=nuget"></a>
+  <a href="https://www.nuget.org/packages/NCode.Mediator/"><img alt="NuGet downloads" src="https://img.shields.io/nuget/dt/NCode.Mediator?logo=nuget"></a>
+  <a href="https://github.com/NCodeGroup/Mediator/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/NCodeGroup/Mediator/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://www.nuget.org/packages/NCode.Mediator#supportedframeworks-body-tab"><img alt="Target framework" src="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FNCodeGroup%2FMediator%2Fmain%2FNCode.Mediator%2FNCode.Mediator.csproj&query=%2F%2FTargetFramework%20%7C%20%2F%2FTargetFrameworks&label=target&logo=dotnet&color=512BD4"></a>
+  <a href="LICENSE.txt"><img alt="License" src="https://img.shields.io/github/license/NCodeGroup/Mediator"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/NCodeGroup/Mediator"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/NCodeGroup/Mediator/badge"></a>
+</p>
+<!-- /template:readme-header -->
 
-### Core Functionality
-- **Command Dispatching** - Send commands to handlers through a central mediator
-- **Command-Only Pipeline** - Commands without responses (zero or more handlers)
-- **Command-Response Pipeline** - Commands that return a response (exactly one handler)
-- **AOT Compatible** - Generic methods use compile-time types for AOT compatibility
-- **Polymorphic Dispatch** - Runtime type resolution when command type is only known at runtime
-
-### Middleware & Processing Pipeline
-- **Pre-Processors** - Execute logic before command handling (validation, logging, authorization)
-- **Post-Processors** - Execute logic after command handling (audit trails, notifications, caching)
-- **Middleware** - Full pipeline control with ability to short-circuit, modify responses, or wrap execution
-- **Priority-Based Ordering** - Control execution order via `ISupportMediatorPriority`
-
-### Exception Handling
-- **Exception Listeners** - Observe exceptions without handling (logging, telemetry)
-- **Exception Handlers** - Handle exceptions and optionally suppress or provide fallback responses
-- **Type-Specific Handlers** - Register handlers for specific exception types
-- **Fallback Responses** - Command-response pipelines can return fallback values when exceptions are handled
-
-### Architecture
-- **Struct-Based Commands** - Commands are value types to avoid heap allocations
-- **Dependency Injection** - Full integration with `Microsoft.Extensions.DependencyInjection`
-- **Scoped Lifetime** - All services registered with scoped lifetime by default
-- **Extensible** - Services use `TryAdd` allowing custom implementations
-- **Separate Abstractions Package** - Use `NCode.Mediator.Abstractions` to define commands and handlers in assemblies without taking a dependency on the full mediator implementation
+Issues and discussion are welcome, and code is by invitation while the design settles, as [CONTRIBUTING.md](CONTRIBUTING.md) says.
 
 ## Installation
 
@@ -45,7 +33,7 @@ Or reference abstractions only (for domain/application layer assemblies):
 dotnet add package NCode.Mediator.Abstractions
 ```
 
-## Quick Start
+## Quick start
 
 ### 1. Register Services
 
@@ -115,7 +103,7 @@ public class MyService(IMediator mediator)
 }
 ```
 
-## Advanced Features
+## Usage
 
 ### Pre/Post Processors
 
@@ -181,22 +169,53 @@ public class HighPriorityMiddleware : ICommandMiddleware<MyCommand>, ISupportMed
 }
 ```
 
+## Features
+
+### Core Functionality
+- **Command Dispatching** - Send commands to handlers through a central mediator
+- **Command-Only Pipeline** - Commands without responses (zero or more handlers)
+- **Command-Response Pipeline** - Commands that return a response (exactly one handler)
+- **AOT Compatible** - Generic methods use compile-time types for AOT compatibility
+- **Polymorphic Dispatch** - Runtime type resolution when command type is only known at runtime
+
+### Middleware & Processing Pipeline
+- **Pre-Processors** - Execute logic before command handling (validation, logging, authorization)
+- **Post-Processors** - Execute logic after command handling (audit trails, notifications, caching)
+- **Middleware** - Full pipeline control with ability to short-circuit, modify responses, or wrap execution
+- **Priority-Based Ordering** - Control execution order via `ISupportMediatorPriority`
+
+### Exception Handling
+- **Exception Listeners** - Observe exceptions without handling (logging, telemetry)
+- **Exception Handlers** - Handle exceptions and optionally suppress or provide fallback responses
+- **Type-Specific Handlers** - Register handlers for specific exception types
+- **Fallback Responses** - Command-response pipelines can return fallback values when exceptions are handled
+
+### Architecture
+- **Struct-Based Commands** - Commands are value types to avoid heap allocations
+- **Dependency Injection** - Full integration with `Microsoft.Extensions.DependencyInjection`
+- **Scoped Lifetime** - All services registered with scoped lifetime by default
+- **Extensible** - Services use `TryAdd` allowing custom implementations
+- **Separate Abstractions Package** - Use `NCode.Mediator.Abstractions` to define commands and handlers in assemblies without taking a dependency on the full mediator implementation
+
+## Target Frameworks
+
+Each package targets the .NET releases its project file lists, which the target framework badge above shows.
+
+## Release Notes
+* v1.0.0 - Initial release
+
 ## Project
 
+- [Issues](https://github.com/NCodeGroup/Mediator/issues): report a bug or ask for a feature.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to set up, build, test and propose a change.
 - [SECURITY.md](SECURITY.md): how to report a vulnerability privately.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [GOVERNANCE.md](GOVERNANCE.md) and [ROADMAP.md](ROADMAP.md): how we work together, who decides, and where the project is going.
+- [docs/architecture.md](docs/architecture.md) and [docs/assurance-case.md](docs/assurance-case.md): how the project is built, and why it meets its security requirements.
 - [docs/decisions/](docs/decisions/README.md): the decisions behind the design, the project's and the template's.
+- [docs/replies.md](docs/replies.md): the replies the maintainers post to people outside the project.
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release.
 - [LICENSE.txt](LICENSE.txt): the license.
 
 ## License
 
 Licensed under the Apache License, Version 2.0. See [LICENSE.txt](LICENSE.txt) for details.
-
-## Target Frameworks
-
-- .NET 8.0
-- .NET 10.0
-
-## Release Notes
-* v1.0.0 - Initial release

@@ -1,18 +1,27 @@
 # Written by Copier; never edit by hand. Change an answer with .template\Update-Project.ps1 -Data.
-_commit: v0.61.2
+_commit: v0.145.1
 _src_path: https://github.com/NCodeGroup/project-template.git
 author_name: NCode Group
 build_command: dotnet build
 code_review: true
-git_host: github
-license: ''
+conduct_contact: ''
+contributions: curated
+coverage_gate: false
+csharp_format: false
+docs_url: ''
+license: Apache-2.0
+main_project: NCode.Mediator/NCode.Mediator.csproj
 nuget_package: true
+nuget_publisher: .github/workflows/main.yml
 package_icon: NCodeGroup.png
-package_license: Apache-2.0
-project_description: ''
+project_description: A lightweight, high-performance mediator library for .NET that
+    implements the mediator pattern with support for commands, queries, middleware
+    pipelines, and comprehensive exception handling.
 project_name: NCode.Mediator
+repository: NCodeGroup/Mediator
 stack: dotnet
 test_command: dotnet test
+uses_node: false
 workflow_tools:
 - claude
 - copilot

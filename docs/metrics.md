@@ -32,12 +32,16 @@ Built-in instruments and spans of .NET and ASP.NET Core are not listed unless th
 
 NCode.Mediator defines no meters, instruments, activity sources or spans yet.
 
+One row per instrument; an empty table means NCode.Mediator defines none.
+
 | Name | Type | Unit | Attributes and their values | Owner |
 | --- | --- | --- | --- | --- |
 
 ## Activity Sources and Spans
 
 NCode.Mediator defines no meters, instruments, activity sources or spans yet.
+
+One row per span; an empty table means NCode.Mediator starts none.
 
 | Activity source | Span | Mirrors histogram | Attributes and their values | Owner |
 | --- | --- | --- | --- | --- |
