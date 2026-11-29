@@ -65,8 +65,8 @@ Users must not rely on what these requirements don't say:
   attestation, and doesn't check that the release's tag names a commit on `main`. It pushes with the `NUGET_APIKEY`
   secret, which neither the repository nor the organization holds for it, so a release publishes nothing to nuget.org
   until a key is stored or trusted publishing replaces it; [#25](https://github.com/NCodeGroup/Mediator/issues/25)
-  tracks trusted publishing and the workflow's hardening. Both packages still target .NET 8, past its end of support,
-  until [#33](https://github.com/NCodeGroup/Mediator/issues/33) moves them off it.
+  tracks trusted publishing and the workflow's hardening. Both packages still target an older LTS release, past its end
+  of support, until [#33](https://github.com/NCodeGroup/Mediator/issues/33) moves them off it.
 
 ## Threat Model
 

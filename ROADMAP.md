@@ -10,8 +10,8 @@ maintainers say whether it fits.
 
 ## Next Twelve Months
 
-- **Supported .NET.** Move both packages off .NET 8, past its end of support since 2026-11-10, so they target only LTS
-  releases Microsoft supports, and record which version ships the change
+- **Supported .NET.** Move both packages off the older LTS they target, past its end of support as of 2026-11-29, so
+  they target only LTS releases Microsoft supports, and record which version ships the change
   ([#33](https://github.com/NCodeGroup/Mediator/issues/33),
   [ADR-0155](docs/decisions/project-template/0155-dotnet-code-targets-only-lts-releases-and-prose-names-no-dotnet-version.md)).
 - **Publishing.** Publish the packages through nuget.org trusted publishing instead of an API key kept as a secret,
