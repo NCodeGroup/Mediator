@@ -492,6 +492,7 @@ public class StandardCommandMiddlewareTests
         var command = new TestCommand { Value = "test" };
         var listenerInvoked = false;
         var handlerInvoked = false;
+        var nextInvoked = false;
 
         var mockListenerWrapper = new Mock<ICommandExceptionListenerWrapper<TestCommand>>();
         mockListenerWrapper
@@ -520,10 +521,15 @@ public class StandardCommandMiddlewareTests
         var middleware = new StandardCommandMiddleware<TestCommand>(serviceProvider, preProcessors, postProcessors);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => middleware.HandleAsync(command, () => ValueTask.CompletedTask, CancellationToken.None).AsTask());
+            () => middleware.HandleAsync(command, () =>
+            {
+                nextInvoked = true;
+                return ValueTask.CompletedTask;
+            }, CancellationToken.None).AsTask());
 
         Assert.True(listenerInvoked);
         Assert.True(handlerInvoked);
+        Assert.False(nextInvoked);
         mockListenerWrapper.Verify();
         mockHandlerWrapper.Verify();
     }
