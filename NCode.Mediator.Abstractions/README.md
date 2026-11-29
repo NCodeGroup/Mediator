@@ -31,7 +31,7 @@ public class SendEmailHandler : ICommandHandler<SendEmailCommand>
 }
 ```
 
-A command that returns a response implements `ICommand<TResponse>`, and its handler `ICommandResponseHandler<TCommand, TResponse>`.
+The application registers the handler, such as with `services.AddScoped<ICommandHandler<SendEmailCommand>, SendEmailHandler>()`. A command that returns a response implements `ICommand<TResponse>`, and its handler `ICommandResponseHandler<TCommand, TResponse>`.
 
 ## Links
 

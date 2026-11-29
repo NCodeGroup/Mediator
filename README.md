@@ -199,8 +199,7 @@ public class HighPriorityMiddleware : ICommandMiddleware<MyCommand>, ISupportMed
 
 ## Target Frameworks
 
-- .NET 8.0
-- .NET 10.0
+Each package targets the .NET releases its project file lists, which the target framework badge above shows.
 
 ## Release Notes
 * v1.0.0 - Initial release

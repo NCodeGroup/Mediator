@@ -35,6 +35,12 @@ public class GetUserHandler : ICommandResponseHandler<GetUserQuery, User>
 }
 ```
 
+Register the handler:
+
+```csharp
+services.AddScoped<ICommandResponseHandler<GetUserQuery, User>, GetUserHandler>();
+```
+
 Dispatch it:
 
 ```csharp
