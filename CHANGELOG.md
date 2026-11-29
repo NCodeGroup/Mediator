@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - `AssemblyVersion` now moves only with the major version (for example `1.0.0.0` for every 1.x release), so a minor or patch upgrade keeps the same assembly identity. `FileVersion` and `InformationalVersion` keep the exact version. Previously `AssemblyVersion` was the full package version.
 - The public API is tracked in `PublicAPI.Shipped.txt`; it is unchanged from 1.0.0.
 - Updated the build to project-template v0.61.2: analyzer settings, workflows and agent instructions.
+- Updated the build to project-template v0.145.1: the repository's contribution policy is curated, so issues and discussion are welcome and code is by invitation ([#26](https://github.com/NCodeGroup/Mediator/issues/26)).
+- Package versions come from version.json through Nerdbank.GitVersioning, and each pack is validated against the published 1.0.0 packages ([#26](https://github.com/NCodeGroup/Mediator/issues/26)).
+- Each package carries its own readme on nuget.org ([#26](https://github.com/NCodeGroup/Mediator/issues/26)).
 
 ## [1.0.0] - 2026-01-19
 
