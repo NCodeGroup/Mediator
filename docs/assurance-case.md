@@ -6,15 +6,95 @@ user-facing summary.
 
 ## Security Requirements
 
-[//]: # "Maintainers: list what the project is expected to do as R1, R2, ..., and what users must not rely on."
+NCode.Mediator is an in-process library. It dispatches the commands an application sends to the components the
+application registered in its dependency injection container, inside the application's process and with its
+privileges. It parses no input, opens no file, socket or process, and holds no secret.
 
-Not written yet.
+- **R1.** Only code the application registered runs. `AddMediator` registers the library's own types, scoped and
+  through `TryAdd`, so it replaces none of the application's registrations, and `DefaultMediator` and the standard
+  middleware resolve every handler, middleware, pre- and post-processor, exception listener and exception handler from
+  the application's `IServiceProvider`. The library scans no assembly, loads no type by name and creates no component
+  the container doesn't hold.
+- **R2.** A command reaches only the pipeline of its own type. `SendAsync` resolves the pipeline from the command's
+  compile-time type; `PolymorphicSendAsync` closes the same pipeline type over the command object's runtime type with
+  `MakeGenericType` and resolves it from the container. A command that returns a response and has no registered
+  handler fails with `InvalidOperationException` instead of returning a default; a command without a response runs
+  each of its handlers, none when none is registered.
+- **R3.** Failures fail closed. An exception from any part of the pipeline reaches the caller, rethrown unchanged with
+  `throw;`, unless an exception handler the application registered marks it handled. The steps after the one that
+  threw don't run: a pre-processor that throws stops the handler. The standard middleware catches what its
+  pre-processors, the rest of the pipeline inside it and its post-processors throw, notifies the exception listeners
+  resolved for the exception's runtime type, and runs the exception handlers resolved for it until one marks it
+  handled; only then does the call complete, and a command with a response returns the fallback response that handler
+  set.
+- **R4.** Order is deterministic. Pre-processors, post-processors, the handlers of a command without a response,
+  exception listeners and exception handlers run in descending `ISupportMediatorPriority.MediatorPriority`, a
+  component without it counting as 0, and components of equal priority in the order the container returns them, their
+  registration order in Microsoft's container. So a validation or authorization pre-processor runs before the others
+  when its priority says so. Middleware nest the other way, with the lowest priority outermost, so it runs first.
+- **R5.** The library keeps nothing it is given: it stores no command, response or exception after the call returns,
+  writes no log, and serializes, deserializes or formats none of them, so it adds no path by which a command's data
+  leaves the process.
+- **R6.** The packages are built from reviewed code. Every change reaches `main` through a pull request with an
+  approval of its last push, the required checks passing and every review thread resolved. A package is published
+  only from a published GitHub release, by `.github/workflows/main.yml` after its build and test jobs pass on the
+  release's commit and it checks that each package carries the release's version, and the `Protect release tags`
+  ruleset refuses moving or deleting a `v*` tag.
+
+Users must not rely on what these requirements don't say:
+
+- The mediator authenticates, authorizes and validates nothing: it passes each command as the caller built it. Checks
+  belong in the application's pre-processors, middleware or handlers, which R3 and R4 let run first and stop the
+  handler.
+- The pre-processors, post-processors, listeners and exception handlers run inside the standard middleware, which
+  `AddMediator` registers as the open generic `ICommandMiddleware<>` and `ICommandResponseMiddleware<,>` through
+  `TryAdd`. An application that registers its own open generic middleware for either before calling `AddMediator`
+  replaces it, and then none of them runs.
+- An exception handler that marks an exception handled suppresses it, whatever its type, `OperationCanceledException`
+  included, and the caller gets the fallback response. The library passes the cancellation token to each component and
+  doesn't check it itself.
+- `DefaultMediatorPriorities.High` and `Low` are static properties any code in the process can set, read each time a
+  pipeline is sorted: a component whose order matters returns a priority of its own.
+- A middleware with a high priority doesn't run first, though the README and the XML documentation say so: middleware
+  run lowest priority first (R4), and [#38](https://github.com/NCodeGroup/Mediator/issues/38) decides which to change.
+  Put a check that must come first in a pre-processor.
+- `PolymorphicSendAsync` and the standard middleware build generic types at run time and are marked
+  `[RequiresDynamicCode]`: they need a runtime that supports dynamic code.
+- As of 2026-11-29, `.github/workflows/main.yml`, which publishes, refers to its `actions/*` steps by version tag rather
+  than commit SHA, expands the release's tag name and the NuGet API key inside `run:`, publishes with an API key stored
+  as a repository secret, makes no build provenance attestation, and doesn't check that the release's tag names a
+  commit on `main`; [#25](https://github.com/NCodeGroup/Mediator/issues/25) tracks trusted publishing and its
+  hardening. Both packages still target .NET 8, past its end of support, until
+  [#33](https://github.com/NCodeGroup/Mediator/issues/33) moves them off it.
 
 ## Threat Model
 
-[//]: # "Maintainers: add a table (Threat, In scope, Countered by) and state the trust boundary."
+The trust boundary is the host application's process. Inside it are the application's code, its dependency injection
+container and every component registered there, which the library trusts as it trusts the application. A command and
+its data are the application's: when they carry untrusted input, such as a request body, the application's
+pre-processors, middleware and handlers validate it, and the library passes it through without reading it. Packages
+cross the boundary inward from nuget.org, built from this repository's reviewed sources. Out of scope: a component the
+application registers acting against it, a compromised GitHub, nuget.org or maintainer account, and a vulnerability
+in .NET, the container or a dependency itself ([SECURITY.md](../SECURITY.md#scope)).
 
-Not written yet.
+| Threat | In scope | Countered by |
+| --- | --- | --- |
+| A command runs a handler or other code the application didn't register | Yes | R1 |
+| A command's runtime type, chosen from data the application received, makes the mediator load a type or run another command's pipeline | Yes | R2: the type is the object's own, and only the container's registrations for it are resolved |
+| A command that returns a response is sent with no handler and the caller gets a default value | Yes | R2: it fails with `InvalidOperationException` |
+| A validation or authorization pre-processor that rejects a command is bypassed | Yes | R3: a pre-processor that throws stops the handler; R4: it runs in a fixed order |
+| A middleware given a high priority to run first runs after the others | Yes | Not yet: middleware run lowest priority first, against the documentation; [#38](https://github.com/NCodeGroup/Mediator/issues/38) |
+| An exception is swallowed and the caller acts on a partial result | Yes | R3: it is rethrown unless an exception handler the application registered marks it handled |
+| The library leaks a command's or a response's data through a log, a file or a message | Yes | R5 |
+| A component the application registers is harmful | No | Out of scope: the application chooses what it registers |
+| A dependency with a known vulnerability ships in a package | Yes | One runtime dependency; a NuGet advisory fails CI's build; Dependabot proposes security updates |
+| Restore takes a package from an unexpected feed | Yes | `nuget.config` clears every source and adds nuget.org alone |
+| A published package doesn't match its source | Yes | Deterministic CI builds with Source Link, and CI's `reproducible-build` job builds the packages twice and compares them |
+| An unreviewed change reaches `main` or a release | Yes | R6 |
+| A pull request's code runs with a secret or a token that can change the repository | Yes | The jobs that build a pull request hold `contents: read`, and `main.yml`'s `test` job `checks: write` for its test report; they keep no credentials in their checkouts and receive no secret. NCode Review runs from the default branch and never builds or runs the pull request's code |
+| An action a workflow uses changes under its tag | Partly | Every action is pinned by full commit SHA, which Dependabot moves after a three-day cooldown, except the `actions/*` steps of `main.yml` ([#25](https://github.com/NCodeGroup/Mediator/issues/25)) |
+| A stolen NuGet API key publishes a package | Partly | The key is a repository secret that only `main.yml`'s `publish` job reads, on a published release; trusted publishing would retire it ([#25](https://github.com/NCodeGroup/Mediator/issues/25)) |
+| A maintainer merges a harmful change | No | Out of scope: the review, the ruleset and CodeQL reduce the chance, and [GOVERNANCE.md](../GOVERNANCE.md) says who merges |
 
 ## Secure Design Principles Applied
 
