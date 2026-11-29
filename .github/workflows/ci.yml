@@ -47,9 +47,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
       # The SDK and every target framework are LTS releases Microsoft supports (ADR-0155). A project that can't
-      # migrate yet adds -WarnOnly until it has.
+      # migrate yet adds -WarnOnly until it has. This project still targets net8.0, past its end of support, until #33
+      # moves it off and removes -WarnOnly.
       - name: Check .NET support
-        run: ./build/Test-DotnetSupport.ps1
+        run: ./build/Test-DotnetSupport.ps1 -WarnOnly
       - name: Check the decision index
         run: ./.template/Test-AdrIndex.ps1
       # A library's README opens with the header the template renders and follows its section layout (ADR-0055). -WarnOnly
