@@ -61,11 +61,12 @@ Users must not rely on what these requirements don't say:
 - `PolymorphicSendAsync` and the standard middleware build generic types at run time and are marked
   `[RequiresDynamicCode]`: they need a runtime that supports dynamic code.
 - As of 2026-11-29, `.github/workflows/main.yml`, which publishes, refers to its `actions/*` steps by version tag rather
-  than commit SHA, expands the release's tag name and the NuGet API key inside `run:`, publishes with an API key stored
-  as a repository secret, makes no build provenance attestation, and doesn't check that the release's tag names a
-  commit on `main`; [#25](https://github.com/NCodeGroup/Mediator/issues/25) tracks trusted publishing and its
-  hardening. Both packages still target .NET 8, past its end of support, until
-  [#33](https://github.com/NCodeGroup/Mediator/issues/33) moves them off it.
+  than commit SHA, expands the release's tag name and the NuGet API key inside `run:`, makes no build provenance
+  attestation, and doesn't check that the release's tag names a commit on `main`. It pushes with the `NUGET_APIKEY`
+  secret, which neither the repository nor the organization holds for it, so a release publishes nothing to nuget.org
+  until a key is stored or trusted publishing replaces it; [#25](https://github.com/NCodeGroup/Mediator/issues/25)
+  tracks trusted publishing and the workflow's hardening. Both packages still target .NET 8, past its end of support,
+  until [#33](https://github.com/NCodeGroup/Mediator/issues/33) moves them off it.
 
 ## Threat Model
 
@@ -93,21 +94,46 @@ in .NET, the container or a dependency itself ([SECURITY.md](../SECURITY.md#scop
 | An unreviewed change reaches `main` or a release | Yes | R6 |
 | A pull request's code runs with a secret or a token that can change the repository | Yes | The jobs that build a pull request hold `contents: read`, and `main.yml`'s `test` job `checks: write` for its test report; they keep no credentials in their checkouts and receive no secret. NCode Review runs from the default branch and never builds or runs the pull request's code |
 | An action a workflow uses changes under its tag | Partly | Every action is pinned by full commit SHA, which Dependabot moves after a three-day cooldown, except the `actions/*` steps of `main.yml` ([#25](https://github.com/NCodeGroup/Mediator/issues/25)) |
-| A stolen NuGet API key publishes a package | Partly | The key is a repository secret that only `main.yml`'s `publish` job reads, on a published release; trusted publishing would retire it ([#25](https://github.com/NCodeGroup/Mediator/issues/25)) |
+| A stolen NuGet API key publishes a package | Partly | Only `main.yml`'s `publish` job reads `NUGET_APIKEY`, on a published release, and no such secret is stored as of 2026-11-29; trusted publishing would retire the key ([#25](https://github.com/NCodeGroup/Mediator/issues/25)) |
 | A maintainer merges a harmful change | No | Out of scope: the review, the ruleset and CodeQL reduce the chance, and [GOVERNANCE.md](../GOVERNANCE.md) says who merges |
 
 ## Secure Design Principles Applied
 
-[//]: # "Maintainers: say how the design applies economy of mechanism, fail-safe defaults, complete mediation, least
-privilege and open design."
-
-Not written yet.
+- **Economy of mechanism:** two small packages. `NCode.Mediator.Abstractions` holds only the contracts and depends on
+  no package; `NCode.Mediator` depends only on it and `Microsoft.Extensions.DependencyInjection.Abstractions`. A
+  pipeline is a chain of delegates built from the container's registrations, with no code generation, assembly
+  scanning or configuration format to parse.
+- **Fail-safe defaults:** an exception reaches the caller unless a handler the application registered marks it
+  handled, a command with a response and no handler fails, and `AddMediator` adds its registrations through `TryAdd`,
+  so it never replaces one the application made (R1–R3).
+- **Complete mediation:** every send, generic or polymorphic, resolves its command type's pipeline from the container,
+  so the pre-processors, middleware and exception handling registered for a command type run on every send of it,
+  whichever method sends it (R2).
+- **Least privilege:** the library asks for no permission: no file, network, environment or process access, and no
+  secret (R5). Each workflow's top-level permissions are read-only or empty, and only the jobs that must write hold a
+  write permission. Each secret reaches only the job that needs it: NCode Review's keys only its jobs, which run from
+  the default branch, the approver's through the `code-review` environment, which only the default branch deploys to,
+  and `NUGET_APIKEY` only `main.yml`'s `publish` job.
+- **Open design:** the sources, the build, the workflows, the tests and the decision records are public under
+  Apache-2.0, each package's PDB maps it to its source through Source Link, and no protection depends on the design
+  staying hidden: only keys are secret.
 
 ## Common Weaknesses Countered
 
-[//]: # "Maintainers: list the CWE ids the design counters, each with the requirement that counters it."
-
-Not written yet.
+- CWE-470, use of externally-controlled input to select classes or code: R1 and R2; the mediator resolves only the
+  container's registrations and loads no type by name.
+- CWE-636 and CWE-755, not failing securely and improper handling of exceptional conditions: R3.
+- CWE-696, incorrect behavior order: R4 for pre-processors, post-processors, handlers, listeners and exception
+  handlers; middleware run lowest priority first, against the documentation, until
+  [#38](https://github.com/NCodeGroup/Mediator/issues/38) is decided.
+- CWE-532, insertion of sensitive information into a log file: R5.
+- CWE-1395, dependency on a vulnerable third-party component: one runtime dependency, a NuGet advisory fails CI, and
+  Dependabot proposes security updates.
+- CWE-829, inclusion of functionality from an untrusted control sphere: `nuget.config` restores from nuget.org alone,
+  and every action is pinned by full commit SHA, except the `actions/*` steps of `main.yml`
+  ([#25](https://github.com/NCodeGroup/Mediator/issues/25)).
+- CWE-250, execution with unnecessary privileges: the jobs that run a pull request's code hold no write permission
+  to the repository's contents and no secret.
 
 ## Evidence
 
