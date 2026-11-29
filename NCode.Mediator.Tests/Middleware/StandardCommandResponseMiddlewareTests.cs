@@ -545,7 +545,7 @@ public class StandardCommandResponseMiddlewareTests
     #region Exception Handling Integration Tests
 
     [Fact]
-    public async Task HandleAsync_WhenPreProcessorThrows_NotifiesListenersAndInvokesHandlers()
+    public async Task HandleAsync_WhenPreProcessorThrows_SkipsNextNotifiesListenersAndInvokesHandlers()
     {
         var exception = new InvalidOperationException("pre-processor error");
         var command = new TestCommand { Value = "test" };
