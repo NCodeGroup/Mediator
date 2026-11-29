@@ -15,8 +15,8 @@ maintainers say whether it fits.
   ([#33](https://github.com/NCodeGroup/Mediator/issues/33),
   [ADR-0155](docs/decisions/project-template/0155-dotnet-code-targets-only-lts-releases-and-prose-names-no-dotnet-version.md)).
 - **Publishing.** Publish the packages through nuget.org trusted publishing instead of an API key kept as a secret,
-  retire the CI `.github/workflows/main.yml` repeats from `ci.yml`, and harden its publish job
-  ([#25](https://github.com/NCodeGroup/Mediator/issues/25)).
+  retire the build and test jobs of `.github/workflows/main.yml`, which `ci.yml` already runs, and harden its publish
+  job ([#25](https://github.com/NCodeGroup/Mediator/issues/25)).
 - **Decisions left from the template upgrades.** Settle the assembly version, the auto-merge exception, the
   `CA1711` and `CA1716` names in the public API, who owns `Directory.Packages.props`, and the changelog's backfill of
   1.0.0 ([#25](https://github.com/NCodeGroup/Mediator/issues/25)).
