@@ -8,7 +8,11 @@ requirements.
 
 ## Components
 
-Not described yet.
+| Component | Role |
+| --- | --- |
+| `NCode.Mediator.Abstractions` | The contracts: `ICommand` and `ICommand<TResponse>`, their handlers, the pre- and post-processors, middleware, exception listeners and exception handlers, `IMediator`, and `ISupportMediatorPriority` with `DefaultMediatorPriorities`. It holds no implementation, so an assembly can define its commands and handlers without depending on the mediator. |
+| `NCode.Mediator` | `DefaultMediator`, which resolves a command's pipeline from the dependency injection container and runs it; the wrappers in `Wrappers/`, which run the pipeline of one command type; the standard middleware in `Middleware/`, which runs the pre-processors, the handler and the post-processors, and on an exception the listeners and handlers, each in priority order; and `AddMediator`, which registers them all with a scoped lifetime through `TryAdd`, so an application can replace any of them. |
+| `NCode.Mediator.Tests` | The xUnit tests of both packages. |
 
 ## Design Rules
 
@@ -23,8 +27,7 @@ Not described yet.
 
 ## Build and Release
 
-CI runs the project's commands on every pull request
-(`.github/workflows/ci.yml`). Releases are tagged when `AGENTS.md`'s Landing section sets `release: tag`, and published too with
-`tag+release`, as
-[ADR-0016](decisions/project-template/0016-releases-are-tagged-and-published-when-their-pull-request-merges.md)
-records. The project's own workflow, `.github/workflows/main.yml`, publishes the packages to nuget.org.
+CI runs the project's commands on every pull request (`.github/workflows/ci.yml`). Releases are tagged when
+`AGENTS.md`'s Landing section sets `release: tag`, and published too with `tag+release`, as
+[ADR-0016](decisions/project-template/0016-releases-are-tagged-and-published-when-their-pull-request-merges.md) records.
+The project's own workflow, `.github/workflows/main.yml`, publishes the packages to nuget.org.

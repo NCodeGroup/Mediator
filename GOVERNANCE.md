@@ -28,23 +28,23 @@ Everyone with write access submits only work they have the right to submit under
 
 ## Releases
 
-Versions follow Semantic Versioning. Releases are tagged when `AGENTS.md`'s Landing section sets `release: tag`, and published too with
-`tag+release`, as
+Versions follow Semantic Versioning. Releases are tagged when `AGENTS.md`'s Landing section sets `release: tag`, and
+published too with `tag+release`, as
 [ADR-0016](docs/decisions/project-template/0016-releases-are-tagged-and-published-when-their-pull-request-merges.md)
-records. The project's own workflow, `.github/workflows/main.yml`, publishes the packages to nuget.org. [SECURITY.md](SECURITY.md) says how to verify a package.
+records. The project's own workflow, `.github/workflows/main.yml`, publishes the packages to nuget.org.
+[SECURITY.md](SECURITY.md) says how to verify a package.
 
 ## Continuity
 
-The repository, its issues, decision records, build, release automation and documentation are all in the
-GitHub organization that owns it, so anyone given access can carry
-on with no knowledge held elsewhere. The organization's owners can administer every repository it holds, so they can step in
-when the repository's maintainers can't. nuget.org publishing runs in `.github/workflows/main.yml`: hand over whatever credential it uses with the repository.
+The repository, its issues, decision records, build, release automation and documentation are all in the GitHub
+organization that owns it, so anyone given access can carry on with no knowledge held elsewhere. The organization's
+owners can administer every repository it holds, so they can step in when the repository's maintainers can't. nuget.org
+publishing runs in `.github/workflows/main.yml`: hand over whatever credential it uses with the repository.
 
 [//]: # "Maintainers: name the owners, and keep the list current."
 
-Owners today: the repository's owners and the owners of the nuget.org packages. Continuity
-needs at least two people who can administer both; until there are
-two, it is incomplete, and the OpenSSF Best Practices silver level can't be claimed
+Owners today: the repository's owners and the owners of the nuget.org packages. Continuity needs at least two people who
+can administer both; until there are two, it is incomplete, and the OpenSSF Best Practices silver level can't be claimed
 ([docs/best-practices-badge.md](docs/best-practices-badge.md)).
 
 ## Changing This Document
