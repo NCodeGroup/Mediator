@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Updated the build to project-template v0.145.1: the repository's contribution policy is curated, so issues and discussion are welcome and code is by invitation ([#26](https://github.com/NCodeGroup/Mediator/issues/26)).
 - Package versions come from version.json through Nerdbank.GitVersioning, and each pack is validated against the published 1.0.0 packages ([#26](https://github.com/NCodeGroup/Mediator/issues/26)).
 - Each package carries its own readme on nuget.org ([#26](https://github.com/NCodeGroup/Mediator/issues/26)).
+- `GOVERNANCE.md` names the maintainer and the owners, `ROADMAP.md` lists the plans for the next twelve months, and `docs/assurance-case.md` states the security requirements, the threat model, the design principles and the weaknesses it counters ([#35](https://github.com/NCodeGroup/Mediator/issues/35)).
 
 ## [1.0.0] - 2026-01-19
 
