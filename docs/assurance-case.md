@@ -44,15 +44,15 @@ privileges. It parses no input, opens no file, socket or process, and holds no s
 Users must not rely on what these requirements don't say:
 
 - The mediator authenticates, authorizes and validates nothing: it passes each command as the caller built it. Checks
-  belong in the application's pre-processors, middleware or handlers, which R3 and R4 let run first and stop the
-  handler.
+  belong in the application's pre-processors, middleware or handlers; a pre-processor that throws stops the handler
+  (R3) and runs in the order its priority gives (R4).
 - The pre-processors, post-processors, listeners and exception handlers run inside the standard middleware, which
   `AddMediator` registers as the open generic `ICommandMiddleware<>` and `ICommandResponseMiddleware<,>` through
   `TryAdd`. An application that registers its own open generic middleware for either before calling `AddMediator`
   replaces it, and then none of them runs.
-- An exception handler that marks an exception handled suppresses it, whatever its type, `OperationCanceledException`
-  included, and the caller gets the fallback response. The library passes the cancellation token to each component and
-  doesn't check it itself.
+- An exception handler the application registers for an exception's type can mark it handled, which suppresses it,
+  `OperationCanceledException` included, and gives the caller the fallback response. The library passes the
+  cancellation token to each component and doesn't check it itself.
 - `DefaultMediatorPriorities.High` and `Low` are static properties any code in the process can set, read each time a
   pipeline is sorted: a component whose order matters returns a priority of its own.
 - A middleware with a high priority doesn't run first, though the README and the XML documentation say so: middleware
@@ -137,37 +137,67 @@ in .NET, the container or a dependency itself ([SECURITY.md](../SECURITY.md#scop
 
 ## Evidence
 
-[//]: # "Maintainers: add the tests and the coverage the project keeps."
-
-- **Gate:** `./build/dod.ps1` builds in Release with warnings as errors
+- **Gate:** `./build/dod.ps1` checks the decision index, builds in Release with warnings as errors
   ([ADR-0100](decisions/project-template/0100-warnings-are-errors-in-every-project.md)), runs the analyzers and the
   banned-API list in `build/BannedSymbols.txt`
-  ([ADR-0102](decisions/project-template/0102-disallowed-apis-are-banned-at-build-time.md)), and runs the tests; CI runs
-  the commands on every pull request.
-- **Static analysis:** with `.github/workflows/codeql.yml`, which runs CodeQL on every pull request, a fork's too, or
-  else CodeQL's default setup configured and analyzing at least one language, the repository ruleset blocks a pull
+  ([ADR-0102](decisions/project-template/0102-disallowed-apis-are-banned-at-build-time.md)), fails on a NuGet advisory,
+  runs the tests and packs, validating each package against the published 1.0.0
+  ([ADR-0147](decisions/project-template/0147-packages-are-validated-against-the-last-published-package.md)). CI's
+  `build-and-test` job runs it on every pull request, and `main.yml`'s `build` and `test` jobs build and test again.
+- **Requirements under test:** `DefaultMediatorTests` checks R2: a command with a response and no handler throws
+  `InvalidOperationException`, sent either way, and polymorphic dispatch resolves the runtime type's pipeline. The
+  `StandardCommandMiddlewareTests` and `StandardCommandResponseMiddlewareTests` check R3: a pre-processor that throws
+  skips the handler, an unhandled exception is rethrown, and a handled one returns the fallback; the exception handler
+  wrappers' tests check that the first handler to mark it handled stops the rest. Each wrapper's and middleware's
+  `Sort_*` and equal-priority tests check R4, and `HandleAsync_MultipleMiddlewares_ExecuteInPriorityOrder` pins the
+  middleware order [#38](https://github.com/NCodeGroup/Mediator/issues/38) questions. R1 and R5 are the code's shape,
+  which review checks: `AddMediator`, `DefaultMediator` and the standard middleware's exception path are the only code
+  that touches the container. Coverage is neither measured nor gated: the template's `coverage_gate` answer is
+  `false`.
+- **Static analysis:** `.github/workflows/codeql.yml` runs CodeQL's `security-extended` queries on the C# code and the
+  workflows on every pull request, every push to `main` and every week, and the `Protect main` ruleset blocks a pull
   request that adds a CodeQL alert at warning level or above, or a security alert of any severity
   ([ADR-0005](decisions/project-template/0005-the-default-branch-accepts-changes-only-through-pull-requests.md),
   [ADR-0030](decisions/project-template/0030-the-code-scanning-rule-is-added-only-where-codeql-analyzes-a-language.md),
-  [ADR-0044](decisions/project-template/0044-a-fork-pull-request-merges-without-a-bypass.md)).
-- **Review:** every change reaches the default branch through a pull request with passing CI and every conversation
-  resolved, and the ruleset refuses force pushes and deletion
-  ([ADR-0005](decisions/project-template/0005-the-default-branch-accepts-changes-only-through-pull-requests.md),
+  [ADR-0044](decisions/project-template/0044-a-fork-pull-request-merges-without-a-bypass.md)). OpenSSF Scorecard scores
+  the repository on every push to `main` and every week (`.github/workflows/scorecard.yml`).
+- **Review:** every change reaches `main` through a pull request, with no bypass: the `Protect main` ruleset requires
+  one approval of the last push, dismisses an approval a push makes stale, requires every review thread resolved and
+  the `build`, `build-and-test` and `test` checks passing on a branch up to date with `main`, and refuses force
+  pushes and deletion ([ADR-0005](decisions/project-template/0005-the-default-branch-accepts-changes-only-through-pull-requests.md),
   [ADR-0014](decisions/project-template/0014-every-pull-request-discussion-is-remediated-and-replied-to-before-it-merges.md)).
-  NCode Review reviews each pull request and approves a clean one.
+  NCode Review reviews each pull request, and its approver's approval of a clean review meets the required approval
+  ([ADR-0036](decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)).
 - **Dependencies:** pinned, and moved by reviewed updates
   ([ADR-0008](decisions/project-template/0008-external-inputs-are-pinned-and-kept-current.md)) that wait three days for
   a new version ([ADR-0009](decisions/project-template/0009-new-dependency-versions-wait-a-cooldown.md)). Dependabot
-  proposes the updates. Central package management keeps one version of each package
-  ([ADR-0101](decisions/project-template/0101-central-package-management.md)).
-- **Release integrity:** packages are deterministic and source-linked
-  ([ADR-0130](decisions/project-template/0130-source-link-and-symbol-packages.md)). The project's own workflow,
-  `.github/workflows/main.yml`, publishes them to nuget.org. [SECURITY.md](../SECURITY.md#verify-a-package) says how to
-  verify a package.
-- **Response:** [SECURITY.md](../SECURITY.md) defines private reporting, coordinated disclosure and credit.
+  proposes the updates and the security updates. Central package management keeps one version of each package
+  ([ADR-0101](decisions/project-template/0101-central-package-management.md)), and `nuget.config` restores from
+  nuget.org alone. Secret scanning and its push protection are on.
+- **Release integrity:** packages are deterministic and source-linked, with symbol packages
+  ([ADR-0130](decisions/project-template/0130-source-link-and-symbol-packages.md)), and CI's `reproducible-build` job
+  builds them twice and compares them on every pull request, though no ruleset requires it
+  ([ADR-0154](decisions/project-template/0154-a-library-build-takes-nothing-from-the-clock-and-ci-builds-it-twice.md)).
+  `.github/workflows/main.yml` publishes them to nuget.org from a published release, after checking that each package
+  carries the release's version, with no build provenance attestation, and the `Protect release tags` ruleset refuses
+  moving or deleting a `v*` tag. [SECURITY.md](../SECURITY.md#verify-a-package) says how to verify a package.
+- **Response:** [SECURITY.md](../SECURITY.md) defines private reporting, which is on, coordinated disclosure and
+  credit.
 
 ## Security Reviews
 
-[//]: # "Maintainers: record each security review, newest first: its date, who did it, what it covered (the security requirements and the trust boundary above) and what it found. The OpenSSF Best Practices gold level asks for one in the last five years."
+No independent security review of NCode.Mediator has been done. The OpenSSF Best Practices gold level asks for one in
+the last five years ([best-practices-badge.md](best-practices-badge.md)); each one is recorded here, newest first, with
+its date, who did it, what it covered and what it found.
 
-None recorded yet.
+What reviews every change instead, none of it independent of the project:
+
+- NCode Review, the AI reviewer of NCodeGroup/code-review, reviews each pull request when it opens and again on a
+  maintainer's `/review`, and its approval of the last push is the one the ruleset requires.
+- CodeQL's `security-extended` queries analyze the C# code and the workflows on every pull request and every week,
+  and OpenSSF Scorecard scores the repository's practices every week.
+- Dependabot's security updates, and secret scanning with push protection, run on the repository continuously.
+
+This page was first written on 2026-11-29 from the code and the repository's settings
+([#35](https://github.com/NCodeGroup/Mediator/issues/35)): it states the requirements and the trust boundary a review
+would cover, and is no review itself.
