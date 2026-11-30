@@ -21,11 +21,8 @@ maintainers say whether it fits.
   `CA1711` and `CA1716` names in the public API, who owns `Directory.Packages.props`, and the changelog's backfill of
   1.0.0 ([#25](https://github.com/NCodeGroup/Mediator/issues/25)).
 - **Supply chain.** Keep external inputs pinned and current
-  ([ADR-0008](docs/decisions/project-template/0008-external-inputs-are-pinned-and-kept-current.md)), drop NCode
-  Review v1.7.0's cooldown exception once the version is three days old
-  ([#32](https://github.com/NCodeGroup/Mediator/issues/32),
-  [ADR-0009](docs/decisions/project-template/0009-new-dependency-versions-wait-a-cooldown.md)), and raise the OpenSSF
-  Scorecard score where the repository controls it
+  ([ADR-0008](docs/decisions/project-template/0008-external-inputs-are-pinned-and-kept-current.md)), and raise the
+  OpenSSF Scorecard score where the repository controls it
   ([ADR-0020](docs/decisions/project-template/0020-github-projects-are-scored-by-openssf-scorecard.md)).
 - **OpenSSF Best Practices.** Register the project at bestpractices.dev and reach the silver level, which needs a second
   owner for continuity ([GOVERNANCE.md](GOVERNANCE.md#continuity),
