@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - `GOVERNANCE.md` names the maintainer and the owners, `ROADMAP.md` lists the plans for the next twelve months, and `docs/assurance-case.md` states the security requirements, the threat model, the design principles and the weaknesses it counters ([#35](https://github.com/NCodeGroup/Mediator/issues/35)).
 - Updated the build to project-template v0.153.0: every pull request runs a dependency review and a check of the Markdown links, CI fails on a gap in the README layout, and a dev container sets up the tools in a GitHub Codespace or VS Code.
 - Each package's readme opens with the package's name and its CI, target framework and license badges, and the README's project links follow the template's list.
+- The NCode Review workflow no longer carries ADR-0009's cooldown exception for NCode Review v1.7.0, which is now past the three-day cooldown ([#32](https://github.com/NCodeGroup/Mediator/issues/32)).
 
 ## [1.0.0] - 2026-01-19
 
