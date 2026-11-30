@@ -1,4 +1,8 @@
+<!-- template:package-header -->
 # NCode.Mediator
+
+[![CI](https://github.com/NCodeGroup/Mediator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NCodeGroup/Mediator/actions/workflows/ci.yml?query=branch%3Amain) [![Target framework](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FNCodeGroup%2FMediator%2Fmain%2FNCode.Mediator%2FNCode.Mediator.csproj&query=%2F%2FTargetFramework%20%7C%20%2F%2FTargetFrameworks&label=target&logo=dotnet&color=512BD4)](https://www.nuget.org/packages/NCode.Mediator#supportedframeworks-body-tab) [![License](https://img.shields.io/github/license/NCodeGroup/Mediator)](https://github.com/NCodeGroup/Mediator/blob/main/LICENSE.txt)
+<!-- /template:package-header -->
 
 A lightweight, high-performance mediator library for .NET that implements the mediator pattern with support for commands, queries, middleware pipelines, and comprehensive exception handling.
 
