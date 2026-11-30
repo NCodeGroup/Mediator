@@ -217,6 +217,7 @@ Each package targets the .NET releases its project file lists, which the target 
 - `CHANGELOG.md`: in the Keep a Changelog format, what the product does until its first stable release, and what changed in each release from then on. The first plan creates it.
 - [LICENSE.txt](LICENSE.txt): the license.
 <!-- /template:readme-project -->
+- [CHANGELOG.md](CHANGELOG.md): what changed in each release.
 
 ## License
 
