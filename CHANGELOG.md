@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Each package's readme opens with the package's name and its CI, target framework and license badges, and the README's project links follow the template's list.
 - The NCode Review workflow no longer carries ADR-0009's cooldown exception for NCode Review v1.7.0, which is now past the three-day cooldown ([#32](https://github.com/NCodeGroup/Mediator/issues/32)).
 - Updated the build to project-template v0.154.1: a template update ends with the command that brings the repository's GitHub settings up to the template version, the Markdown link check leaves out vendored copies under a `vendor/` folder, and the README's project list links the changelog ([#41](https://github.com/NCodeGroup/Mediator/issues/41)).
+- Updated the build to project-template v0.154.5: template updates running at once on one PC no longer fail on Copier's shared cache, the update's trial run prints the notes the update prints for this repository, and a pull request whose first review has no finding gets its merge recommendation.
 
 ## [1.0.0] - 2026-01-19
 
