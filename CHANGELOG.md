@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Updated the build to project-template v0.156.0: `/run-epic` runs an epic in this repository to Done one pass at a time, merge recommendations open with `Autopilot: ready to merge at <commit>.`, and a template update's plan and pull request judge every open follow-up issue the update may complete.
 - Updated the build to project-template v0.158.0: Stop the Line leaves Dependabot's update jobs out of the runs it checks, a template update takes a change to a project-owned file that an earlier update deferred, `/run-epic` runs an epic in another repository, and merging a release's pull request starts `publish-image.yml` where a project builds a container image, which this repository doesn't.
 - Updated the build to project-template v0.162.0: auto-merge of an NCode Review pin bump is turned on only where the default branch's rules require a status check, a Claude Code cloud session runs the repository's Git hooks, a release's version carries no prerelease label, and a push workflow that never ran on a merge commit stops the line.
+- Updated the build to project-template v0.165.0: each plan writes its changelog entries to a file of its own in `changelog.d/`, so plans that run at the same time don't conflict on the changelog, CodeQL skips its jobs in a merge queue, and a push workflow that never ran on a merge commit stops the line.
 
 ## [1.0.0] - 2026-01-19
 
