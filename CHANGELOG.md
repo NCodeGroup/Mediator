@@ -32,6 +32,11 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   issue, planning commands stop on a story a `/run-epic` run holds, reports hand work over as one command or
   decision, and the template's .NET setup, support and baseline scripts need PowerShell 7.6 or later, which
   `CONTRIBUTING.md` and `AGENTS.md` name.
+- Updated the build to project-template v0.175.0: every command and prompt files the problems and lessons of its
+  run as issues, sending problems with the template's own files to `NCodeGroup/project-template` as the new
+  `template-feedback` line in `AGENTS.md` says, a plan's follow-up that changes another repository is filed there, a
+  template update's pull request lists each template version it takes, and `/run-epic` skips a story another session
+  has already planned.
 
 ## [1.0.0] - 2026-01-19
 
