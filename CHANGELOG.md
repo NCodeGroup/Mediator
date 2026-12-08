@@ -37,6 +37,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   `template-feedback` line in `AGENTS.md` says, a plan's follow-up that changes another repository is filed there, a
   template update's pull request lists each template version it takes, and `/run-epic` skips a story another session
   has already planned.
+- Updated the build to project-template v0.181.0: the Definition of Done checks the Markdown links as CI's
+  Markdown checks job does when Node.js is on `PATH`, a template update's plan writes its changelog entries right
+  before its gate, `build/Update-PublicApi.ps1` lists each removed symbol only under the project whose build
+  reported it, and a merge recommendation waits for every check run on the pull request's head.
 
 ## [1.0.0] - 2026-01-19
 
