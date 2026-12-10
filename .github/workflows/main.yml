@@ -8,6 +8,10 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  # "Protect main" requires this workflow's build and test checks, which must also report in a merge queue; the
+  # publish job runs only on a release.
+  merge_group:
+    types: [checks_requested]
   release:
     types: ["published"]
 
