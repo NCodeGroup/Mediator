@@ -46,6 +46,13 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   with their own `<Description>`, planning runs on Opus and every other workflow stage on Sonnet, as `AGENTS.md`
   says, runs watch their pull requests and fix what blocks them, and a follow-up only a person can do is filed with
   the `needs-person` label ([#55](https://github.com/NCodeGroup/Mediator/issues/55)).
+- Updated the build to project-template v0.203.0: NCode Review v1.8.0 reviews each pull request, a template
+  update's plan records each open issue it completes, runs re-run each failed check once before judging it and
+  name the protected paths and re-planned steps in a pull request's description, and the merge gate counts a
+  merge queue that merges one pull request at a time in place of the up-to-date requirement.
+- The `build` and `test` checks of `.github/workflows/main.yml` also run in a merge queue, so a queue that
+  requires them can merge, while its `publish` job still runs only on a release
+  ([NCodeGroup/project-template#1141](https://github.com/NCodeGroup/project-template/issues/1141)).
 
 ## [1.0.0] - 2026-01-19
 
