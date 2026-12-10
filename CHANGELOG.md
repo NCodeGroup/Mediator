@@ -41,6 +41,11 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   Markdown checks job does when Node.js is on `PATH`, a template update's plan writes its changelog entries right
   before its gate, `build/Update-PublicApi.ps1` lists each removed symbol only under the project whose build
   reported it, and a merge recommendation waits for every check run on the pull request's head.
+- Updated the build to project-template v0.191.0: `dotnet pack`, and with it the Definition of Done and CI, fails
+  with `PT0205` on a packable project whose description is empty or the SDK's default, which both packages pass
+  with their own `<Description>`, planning runs on Opus and every other workflow stage on Sonnet, as `AGENTS.md`
+  says, runs watch their pull requests and fix what blocks them, and a follow-up only a person can do is filed with
+  the `needs-person` label ([#55](https://github.com/NCodeGroup/Mediator/issues/55)).
 
 ## [1.0.0] - 2026-01-19
 
