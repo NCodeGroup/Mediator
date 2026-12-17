@@ -59,6 +59,13 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   planning commands bring a plan branch up to the default branch before they read code, `/plan-issue` stops on an
   issue whose work already landed, `/address-feedback` answers a review bot's question without a change, and the
   Markdown link check skips a fenced block indented under a list item.
+- Updated the build to project-template v0.208.0: each Copilot skill longer than one read is split into a `SKILL.md`
+  and parts in its own `references/` folder, `Get-PlanState.ps1` prints `protected-paths` and `/ship-plan` lists
+  them in the pull request, `/ship-plan` takes the extra instruction `answered`, `/replan-step` and
+  `/review-plan-diff` try a step that gives its text in a clone beside the main checkout, `/plan-issue` acts only on
+  the comments of the run's own login or a collaborator, Claude Code has the commands `/plan-fable` and
+  `/replan-fable`, which a person starts to plan on Fable, and the Best Practices map checks for `unsafe` code when
+  it answers `dynamic_analysis_unsafe`.
 
 ## [1.0.0] - 2026-01-19
 
