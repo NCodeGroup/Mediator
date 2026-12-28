@@ -89,6 +89,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   their TRX results, `.template/Publish-Release.ps1` reads the repository again after a passing GitHub fault,
   NCode Review v1.9.0 reviews each pull request, the API compatibility page says how a local pack proves the
   baseline, and the planning, review, shipping and run commands and skills tighten their rules.
+- Updated the build to project-template v0.238.0: `.github/workflows/code-review-pin.yml` adds a `Code review pin`
+  check, which the merge gate requires once the template's baseline command has run for this repository; the landing
+  check refuses a pull request whose `Release:` line disagrees with `version.json`, a plan can hold its pull request
+  for a person's check, and the planning, review, shipping and run commands and skills tighten their rules.
 
 ## [1.0.0] - 2026-01-19
 
