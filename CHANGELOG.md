@@ -93,6 +93,11 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   check, which the merge gate requires once the template's baseline command has run for this repository; the landing
   check refuses a pull request whose `Release:` line disagrees with `version.json`, a plan can hold its pull request
   for a person's check, and the planning, review, shipping and run commands and skills tighten their rules.
+- Updated the build to project-template v0.245.0: the commands, skills and prompts that plan, execute, review, ship and
+  watch a pull request tighten their rules, Claude Code commands longer than one read are split into
+  `.claude/command-parts/`, `.template/watch-pull-requests.mjs` has the run commands wait on pull requests without
+  model turns, `.github/copilot/settings.json` starts Copilot CLI on the Sonnet model with no co-author trailer, and
+  `build/dod.ps1` takes `-Serial`.
 
 ## [1.0.0] - 2026-01-19
 
